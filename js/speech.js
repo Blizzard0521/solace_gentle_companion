@@ -140,7 +140,8 @@ export function createListener(handlers) {
   return {
     get active() { return rec !== null; },
     start(lang) {
-      rec = new Recognition();
+      const r = new Recognition();
+      rec = r;
       rec.lang = lang;              // e.g. 'ms-MY' – must match the chosen language
       rec.interimResults = true;    // give us partial text while the user is still talking
       rec.continuous = false;       // stop after one question
@@ -157,9 +158,18 @@ export function createListener(handlers) {
       };
       // Error codes: 'not-allowed' (mic blocked), 'no-speech', 'network' (offline), 'audio-capture'
       rec.onerror = (e) => handlers.onError?.(e.error);
-      rec.onend = () => { rec = null; handlers.onEnd?.(); };
+      rec.onend = () => {
+        if (rec !== r && rec !== null) return;   // a newer session has started: ignore
+        rec = null;
+        handlers.onEnd?.();
+      };
       rec.start();
     },
-    stop() { rec?.stop(); },
+    // Forget the session straight away, so the UI doesn't wait for a late 'end' event
+    stop() {
+      const r = rec;
+      rec = null;
+      r?.stop();
+    },
   };
 }

@@ -121,6 +121,7 @@ function finishSpeaking() {
   state.orb.setState('idle');
   setStatus('statusReady');
   updateButtons();
+  if (state.voices.length || !speechSupported) checkVoice();   // back to "no voice" if needed
 }
 
 function speak(text, isStep) {
@@ -225,8 +226,7 @@ function setMicUI(on) {
     state.orb.setState('listening');
     setStatus('statusListening');
   } else if (state.statusKey === 'statusListening') {
-    state.orb.setState('idle');
-    setStatus('statusReady');
+    finishSpeaking();                  // back to Ready (or "Voice not available")
   }
 }
 
@@ -264,7 +264,6 @@ function applyLanguage(code) {
   localStorage.setItem('gc-lang', code);   // remember the choice between visits
 
   finishSpeaking();
-  if (state.voices.length || !speechSupported) checkVoice();
 }
 
 // ================= Start-up =================
@@ -293,7 +292,9 @@ async function init() {
   els.read.addEventListener('click', () => speak(lang().stepText, true));
   els.replay.addEventListener('click', () => state.lastSpoken && speak(state.lastSpoken.text, state.lastSpoken.isStep));
   els.listen.addEventListener('click', () => speak(answerText(), false));
-  els.mic.addEventListener('click', () => (listener.active ? listener.stop() : startListening()));
+  els.mic.addEventListener('click', () => {
+    if (listener.active) { listener.stop(); setMicUI(false); } else { startListening(); }
+  });
   els.pause.addEventListener('click', () => {
     if (speaker.status === 'speaking') {
       speaker.pause();
