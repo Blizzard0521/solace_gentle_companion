@@ -1,74 +1,179 @@
-// main.js – the entry point. It loads the content and wires the UI together.
-// Later steps import speech.js, sound.js and qa.js here.
+// main.js – the entry point. It loads the content and wires the UI to the modules.
+// Modules never talk to each other directly: only this file knows about all of them.
 
 import { createOrb } from './orb.js';   // like: from orb import create_orb
+import { speechSupported, loadVoices, onVoicesChanged, findVoice, createSpeaker } from './speech.js';
 
 // ---- App state (like a small Python dict holding "global" values) ----
 const state = {
-  orb: null,          // the WebGL orb (or its static fallback)
-  content: null,      // the parsed data/content.json
-  lang: 'en',         // 'en' | 'ms' | 'zh' | 'ta'
-  statusKey: 'statusReady', // which status message is showing (so we can re-translate it)
+  content: null,              // the parsed data/content.json
+  lang: 'en',                 // 'en' | 'ms' | 'zh' | 'ta'
+  statusKey: 'statusReady',   // which status message is showing (so we can re-translate it)
+  orb: null,                  // the WebGL orb (or its static fallback)
+  voices: [],                 // speech voices installed on this device
+  lastSpoken: null,           // { text, isStep } – what Replay repeats
+  speakingStep: false,        // true while the step (not an answer) is being read
 };
 
-// ---- Shortcuts to page elements (like caching lookups in variables) ----
+// ---- Shortcuts to page elements ----
 const $ = (id) => document.getElementById(id);
 const els = {
   status: $('status'),
   stepText: $('step-text'),
+  voiceNote: $('voice-note'),
   answerText: $('answer-text'),
+  read: $('btn-read'),
+  pause: $('btn-pause'),
+  replay: $('btn-replay'),
+  volume: $('volume'),
   langButtons: document.querySelectorAll('.lang-switch button'),
 };
 
-// Look up a UI string in the current language: t('read') -> "Read this step"
-function t(key) {
-  return state.content.languages[state.lang].ui[key];
-}
+const lang = () => state.content.languages[state.lang];   // current language block
+const t = (key) => lang().ui[key];                         // t('read') -> "Read this step"
 
-// Show a status message by key, e.g. setStatus('statusSpeaking')
 function setStatus(key) {
   state.statusKey = key;
   els.status.textContent = t(key);
 }
 
-// ---- Load content.json ----
-// fetch() is asynchronous, like an asyncio coroutine in Python:
-// `await` pauses this function until the file arrives, without freezing the page.
+// ================= Step text with word highlighting =================
+// Wrap every word in a <span> that remembers where it starts in the string.
+// A speech 'boundary' event gives a character index, so we can find the word.
+function renderStepText() {
+  const text = lang().stepText;
+  const segments = 'Segmenter' in Intl
+    ? [...new Intl.Segmenter(lang().htmlLang, { granularity: 'word' }).segment(text)]  // also splits Chinese
+    : [...text.matchAll(/\S+|\s+/g)].map((m) => ({ segment: m[0], index: m.index }));
+  els.stepText.textContent = '';
+  for (const seg of segments) {
+    const span = document.createElement('span');
+    span.textContent = seg.segment;
+    span.dataset.start = seg.index;
+    els.stepText.append(span);
+  }
+}
+
+function clearHighlight() {
+  els.stepText.classList.remove('reading');
+  for (const span of els.stepText.children) span.classList.remove('sentence', 'word-now');
+}
+
+function highlightSentence(start, end) {
+  els.stepText.classList.add('reading');
+  for (const span of els.stepText.children) {
+    const i = Number(span.dataset.start);
+    span.classList.toggle('sentence', i >= start && i < end);
+    span.classList.remove('word-now');
+  }
+}
+
+function highlightWord(charIndex) {
+  let word = null;   // the last span that starts at or before charIndex
+  for (const span of els.stepText.children) {
+    if (Number(span.dataset.start) <= charIndex) word = span; else break;
+  }
+  els.stepText.querySelector('.word-now')?.classList.remove('word-now');
+  word?.classList.add('word-now');
+}
+
+// ================= Read aloud (speechSynthesis) =================
+const voiceForLang = () => findVoice(state.voices, lang().voiceLangs);
+
+const speaker = createSpeaker({
+  onStart() {
+    state.orb.setState('speaking');
+    setStatus('statusSpeaking');
+    updateButtons();
+  },
+  onSentence(start, end) { if (state.speakingStep) highlightSentence(start, end); },
+  onWord(charIndex) {
+    state.orb.pulse();                            // the orb "kicks" on every word
+    if (state.speakingStep) highlightWord(charIndex);
+  },
+  onEnd() { finishSpeaking(); },
+  onError(code) {
+    console.warn('Speech error:', code);     // e.g. 'network' if a cloud voice goes offline
+    finishSpeaking();
+    showNoVoice();                           // never fail silently
+  },
+});
+
+function finishSpeaking() {
+  clearHighlight();
+  state.orb.setState('idle');
+  setStatus('statusReady');
+  updateButtons();
+}
+
+function speak(text, isStep) {
+  const voice = voiceForLang();
+  if (!voice) { showNoVoice(); return; }          // never fail silently
+  state.lastSpoken = { text, isStep };
+  state.speakingStep = isStep;
+  speaker.setVolume(Number(els.volume.value));
+  speaker.speak(text, voice);
+}
+
+// No voice for this language: keep the text, explain, and make the orb still
+function showNoVoice() {
+  els.voiceNote.textContent = t('noVoiceLong');
+  els.voiceNote.hidden = false;
+  state.orb.setState('static');
+  setStatus('statusNoVoice');
+}
+
+// Check the current language whenever the language or the voice list changes
+function checkVoice() {
+  if (!speechSupported || !voiceForLang()) {
+    showNoVoice();
+  } else {
+    els.voiceNote.hidden = true;
+    if (state.statusKey === 'statusNoVoice') { state.orb.setState('idle'); setStatus('statusReady'); }
+  }
+}
+
+function updateButtons() {
+  const status = speaker.status;
+  els.pause.disabled = status === 'idle';
+  // Swapping data-i18n means a language switch re-translates the right word
+  els.pause.dataset.i18n = status === 'paused' ? 'resume' : 'pause';
+  els.pause.textContent = t(els.pause.dataset.i18n);
+  els.replay.disabled = !state.lastSpoken;
+}
+
+// ================= Language switch =================
+function applyLanguage(code) {
+  speaker.stop();                       // don't keep talking in the old language
+  state.lang = code;
+  state.lastSpoken = null;
+  document.documentElement.lang = lang().htmlLang;   // screen readers + correct fonts
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  els.stepText.lang = lang().htmlLang;
+  renderStepText();
+  els.answerText.textContent = t('answerPlaceholder');
+
+  els.langButtons.forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === code));
+  });
+  localStorage.setItem('gc-lang', code);   // remember the choice between visits
+
+  finishSpeaking();
+  if (state.voices.length || !speechSupported) checkVoice();
+}
+
+// ================= Start-up =================
 async function loadContent() {
   const response = await fetch('data/content.json');   // relative path
   if (!response.ok) throw new Error(`content.json: HTTP ${response.status}`);
   return response.json();                              // like json.load(f)
 }
 
-// ---- Switch language: re-fill every translatable piece of text ----
-function applyLanguage(lang) {
-  state.lang = lang;
-  const L = state.content.languages[lang];
-
-  // Tell the browser (and screen readers) which language the page is in
-  document.documentElement.lang = L.htmlLang;
-
-  // Every element with data-i18n="key" gets the translated string for that key
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    el.textContent = L.ui[el.dataset.i18n];
-  });
-
-  els.stepText.textContent = L.stepText;
-  els.answerText.textContent = L.ui.answerPlaceholder;
-  setStatus(state.statusKey);
-
-  // Mark the selected language button as pressed
-  els.langButtons.forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
-  });
-
-  localStorage.setItem('gc-lang', lang);   // remember the choice between visits
-}
-
-// ---- Start-up ----
 async function init() {
-  // Orb first, so it is visible even while content loads.
-  // Add ?static to the URL to test the fallback circle on purpose.
+  // Orb first, so it shows while content loads. Add ?static to the URL to test the fallback.
   state.orb = createOrb($('orb'), $('orb-fallback'), {
     forceStatic: new URLSearchParams(location.search).has('static'),
   });
@@ -76,30 +181,36 @@ async function init() {
   try {
     state.content = await loadContent();
   } catch (err) {
-    // Never fail silently: tell the user and log the details for debugging
-    console.error(err);
+    console.error(err);                                // never fail silently
     els.status.textContent = 'Could not load content. Please reload the page.';
     return;
   }
 
-  // Language buttons: one click handler each (like binding a callback in Tkinter)
-  els.langButtons.forEach((btn) => {
-    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+  // Buttons → callbacks (like command=... in Tkinter)
+  els.langButtons.forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+  els.read.addEventListener('click', () => speak(lang().stepText, true));
+  els.replay.addEventListener('click', () => state.lastSpoken && speak(state.lastSpoken.text, state.lastSpoken.isStep));
+  els.pause.addEventListener('click', () => {
+    if (speaker.status === 'speaking') {
+      speaker.pause();
+      clearHighlight();
+      state.orb.setState('idle');
+      setStatus('statusReady');
+      updateButtons();
+    } else if (speaker.status === 'paused') {
+      speaker.resume();
+    }
   });
-
-  // TEMPORARY (Step 2): orb preview buttons
-  const statusFor = { idle: 'statusReady', speaking: 'statusSpeaking', listening: 'statusListening', static: 'statusNoVoice' };
-  document.querySelectorAll('[data-orb]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.orb.setState(btn.dataset.orb);
-      setStatus(statusFor[btn.dataset.orb]);
-    });
-  });
-  $('dev-pulse').addEventListener('click', () => state.orb.pulse());
+  els.volume.addEventListener('input', () => speaker.setVolume(Number(els.volume.value)));
 
   const saved = localStorage.getItem('gc-lang');
   applyLanguage(saved in state.content.languages ? saved : 'en');
-  console.log('Gentle Companion ready');
+
+  // Voices can load late: wait for them, then re-check if the list changes again
+  state.voices = await loadVoices();
+  console.log('Voices:', state.voices.map((v) => `${v.name} (${v.lang})`));
+  checkVoice();
+  onVoicesChanged(() => { state.voices = speechSynthesis.getVoices(); checkVoice(); });
 }
 
 init();

@@ -36,28 +36,21 @@
       </div>
       <!-- role="status" + aria-live="polite": screen readers announce changes when the user is idle -->
       <p id="status" class="status" role="status" aria-live="polite">Ready</p>
-      <!-- TEMPORARY (Step 2): preview the orb states. Removed in a later step. -->
-      <div class="dev-tools" aria-label="Orb test buttons (temporary)">
-        <button type="button" data-orb="idle">Idle</button>
-        <button type="button" data-orb="speaking">Speaking</button>
-        <button type="button" data-orb="listening">Listening</button>
-        <button type="button" data-orb="static">Static</button>
-        <button type="button" id="dev-pulse">Pulse (word)</button>
-      </div>
     </section>
 
     <!-- 4. Step card -->
     <section class="card" aria-labelledby="step-title">
       <h2 id="step-title" data-i18n="stepTitle">Open an estate file</h2>
       <p id="step-text" class="step-text">Loading…</p>
+      <p id="voice-note" class="note" role="status" hidden></p>
     </section>
 
     <!-- 5. Playback controls (wired up in Steps 3 and 4) -->
     <section class="controls" aria-label="Playback controls">
       <button id="btn-read" class="btn btn-primary" type="button" data-i18n="read">Read this step</button>
       <div class="row">
-        <button id="btn-pause" class="btn" type="button" data-i18n="pause">Pause</button>
-        <button id="btn-replay" class="btn" type="button" data-i18n="replay">Replay</button>
+        <button id="btn-pause" class="btn" type="button" data-i18n="pause" disabled>Pause</button>
+        <button id="btn-replay" class="btn" type="button" data-i18n="replay" disabled>Replay</button>
       </div>
       <label class="volume" for="volume">
         <span data-i18n="volume">Volume</span>

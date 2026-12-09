@@ -109,7 +109,9 @@ h2 { font-size: 1.05rem; margin: 0 0 8px; }
 
 /* 4. Step text – larger for easy reading */
 .step-text { font-size: 20px; line-height: 1.6; margin: 0; }
-.step-text .word.spoken { background: var(--primary-soft); border-radius: 4px; } /* used in Step 3 */
+/* While reading: other sentences fade a little, the current word gets a soft mark */
+.step-text.reading span:not(.sentence) { color: var(--muted); }
+.step-text .word-now { background: var(--primary-soft); border-radius: 4px; box-shadow: 0 0 0 2px var(--primary-soft); }
 
 /* 5. Buttons – at least 48px tall */
 .controls { display: flex; flex-direction: column; gap: 8px; }
@@ -181,7 +183,3 @@ h2 { font-size: 1.05rem; margin: 0 0 8px; }
 
 /* 9. Footer */
 .app-footer { text-align: center; color: var(--muted); font-size: 0.875rem; }
-
-/* TEMPORARY (Step 2): buttons to preview orb states. Removed in a later step. */
-.dev-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.dev-tools button { min-height: 40px; padding: 0 10px; border: 1px dashed var(--muted); border-radius: 8px; background: var(--soft); color: var(--text); font: inherit; font-size: 0.875rem; cursor: pointer; }
