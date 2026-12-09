@@ -187,3 +187,7 @@ h2 { font-size: 1.05rem; margin: 0 0 8px; }
 
 /* 9. Footer */
 .app-footer { text-align: center; color: var(--muted); font-size: 0.875rem; }
+
+/* Debug panel (?debug=1) */
+.debug { border-style: dashed; }
+.debug pre { margin: 0 0 12px; white-space: pre-wrap; font-size: 0.875rem; font-family: ui-monospace, Consolas, monospace; }

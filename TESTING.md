@@ -42,6 +42,18 @@ Fill in one row per phone. Use ✅ (works), ❌ (doesn't work) or ⚠️ (partly
     - iPhone: Settings › Accessibility › Motion › *Reduce Motion*.
     - The orb should become a still circle.
 
+## If there is no sound
+
+1. Open the app with `?debug=1` at the end of the URL (for example `…/solace-gentle-companion/?debug=1`). A dashed **Debug** panel appears above the footer.
+2. Tap **Sound test**. You should hear a soft chime and then the word "Test".
+3. Write down what the panel shows in the Notes column:
+   - **voices:** 0 means the phone has no text-to-speech voices loaded yet. Wait a few seconds, or install voices in Settings.
+   - **selected voice:** "none" means there is no voice for this language.
+   - **AudioContext:** this should be `running` after any tap. `suspended` means the browser blocked sound.
+   - **speechSynthesis:** `paused=true` stuck on means the Android paused bug. Tapping Read now resumes it.
+   - **last speech error:** `interrupted` or `canceled` is normal after you tap another button. Anything else (for example `synthesis-failed`, `network`, `not-allowed`) is a real problem.
+4. Chime but no "Test" points to a speech voice problem. "Test" but no chime points to an AudioContext problem. Hearing neither usually means the media volume is down, or (on iPhone) the silent switch is on.
+
 ## Known issues to expect
 
 **All phones**

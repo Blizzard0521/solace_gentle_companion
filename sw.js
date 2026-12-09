@@ -4,7 +4,7 @@
 // Strategy: CACHE-FIRST – answer from the cache if we have the file, else use the network.
 
 // Change the version number whenever you change a file, so phones download the new copy.
-const CACHE = 'gentle-companion-v2';
+const CACHE = 'gentle-companion-v3';
 
 // The "app shell": every file the app needs to start. Relative paths, so this works
 // both on localhost and under https://<username>.github.io/solace-gentle-companion/

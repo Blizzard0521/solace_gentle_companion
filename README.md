@@ -38,7 +38,7 @@ icons/                 192 and 512 px icons + make_icons.py (Pillow) that genera
 TESTING.md             phone test plan and results table
 ```
 
-JavaScript size: about 880 lines including comments, about 670 lines of code.
+JavaScript size: about 1,000 lines including comments, about 750 lines of code (the Android fixes and debug panel added about 85).
 
 ## Run it locally
 
@@ -52,7 +52,8 @@ Then open <http://localhost:8000> in Chrome.
 
 Testing tips:
 - Add `?static` to the URL to force the static (non-WebGL) orb.
-- During development, tick **DevTools › Application › Service workers › Update on reload** so you always get fresh files. Otherwise, change `CACHE` in `sw.js` (`v2` → `v3`) whenever you change a file.
+- During development, tick **DevTools › Application › Service workers › Update on reload** so you always get fresh files. Otherwise, change `CACHE` in `sw.js` (currently `v3`, so next `v4`) whenever you change a file.
+- Add `?debug=1` to the URL to show a debug panel (voices, chosen voice, AudioContext state, speechSynthesis state, last speech error) with a **Sound test** button.
 
 ## Design notes (HCI)
 
@@ -71,6 +72,15 @@ Testing tips:
 - **Speaking is optional.** Every question can also be tapped.
 - **Multilingual.** EN, BM, 中文 and தமிழ். Keyword matching also accepts mixed-language questions ("how long ke?").
 - All Chinese and Tamil strings are marked `"needs_native_check": true` for review by a native speaker.
+
+## Android audio fixes
+
+Chrome on Android needed extra care. Each fix is commented in the code.
+
+- **speak() after cancel():** Chrome Android can silently drop an utterance that is spoken straight after `speechSynthesis.cancel()`. After a cancel we wait 150 ms before speaking. If nothing was cancelled, the first `speak()` of a tap still runs immediately, because iOS needs that (`speech.js`: `prepareToSpeak()`, `afterCancelDelay()`).
+- **Stuck "paused":** if `speechSynthesis.paused` is true when speaking starts, we call `resume()` first.
+- **Voice selection:** the order is exact language code, then a voice whose language starts with the same prefix (`en`), then (for English only) the device's default voice. `u.lang` is always the chosen voice's own lang. Selection re-runs on `voiceschanged` and on every tap, because Android loads voices late.
+- **AudioContext:** it is unlocked from `click`/`keydown` (a finger's `pointerdown` is not a user gesture on Android). It plays a silent 1-sample sound for iOS, and the tone and chime wait until the state is `running`. The state is logged to the console as `[audio] …`.
 
 ## Known limitations
 

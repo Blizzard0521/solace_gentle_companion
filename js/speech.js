@@ -22,19 +22,24 @@ export function loadVoices(timeoutMs = 2500) {
   });
 }
 
-// Run a callback if the voice list changes later (e.g. a voice finishes installing)
+// Run a callback if the voice list changes later (Android often loads voices late)
 export function onVoicesChanged(callback) {
   synth?.addEventListener('voiceschanged', callback);
 }
+
+// The voice list right now (Android may fill it in later without any event)
+export const getVoices = () => (synth ? synth.getVoices() : []);
 
 // Pick the best voice for a list of language codes, e.g. ['en-MY', 'en-GB', 'en-US'].
 // Order of preference:
 //   1. on-device voices for each code in turn (work offline, usually send word 'boundary' events)
 //   2. network voices (e.g. "Google UK English") – only when online
-//   3. any voice with the same base language ("en-AU" for "en")
+//   3. any voice whose lang starts with the same prefix ("en-AU" or "en" for "en-MY")
+//   4. only if allowDefault: the device's default voice (used for English, never to read
+//      Malay/Chinese/Tamil text with a foreign voice – that would be silent or gibberish)
 // Android reports codes like "en_US", so we normalise to "en-us" before comparing.
-const norm = (code) => code.replace('_', '-').toLowerCase();
-export function findVoice(voices, codes, allowRemote = navigator.onLine) {
+const norm = (code) => (code || '').replace('_', '-').toLowerCase();
+export function findVoice(voices, codes, allowRemote = navigator.onLine, allowDefault = false) {
   const usable = voices.filter((v) => v.localService || allowRemote);
   for (const localOnly of [true, false]) {
     for (const code of codes) {
@@ -42,8 +47,56 @@ export function findVoice(voices, codes, allowRemote = navigator.onLine) {
       if (v) return v;
     }
   }
-  const base = norm(codes[0]).split('-')[0];
-  return usable.find((v) => norm(v.lang).split('-')[0] === base) || null;
+  const prefix = norm(codes[0]).split('-')[0];
+  const samePrefix = usable.find((v) => norm(v.lang).split('-')[0] === prefix);
+  if (samePrefix) return samePrefix;
+  if (allowDefault) return usable.find((v) => v.default) || usable[0] || null;
+  return null;
+}
+
+// ---------- Safe speaking on Chrome Android ----------
+// Chrome Android bug: calling speak() straight after cancel() can silently drop the new
+// utterance. So we remember when we last cancelled and wait until 150 ms have passed.
+// If nothing was cancelled, speak() runs immediately – iOS needs the first speak()
+// to happen synchronously inside the tap.
+let lastCancelAt = -Infinity;
+let lastError = null;   // last utterance error code, shown in the ?debug=1 panel
+
+function cancelSpeech() {
+  synth.cancel();
+  lastCancelAt = performance.now();
+}
+
+// Get speechSynthesis into a clean state before a new utterance
+function prepareToSpeak() {
+  if (synth.paused) synth.resume();        // Chrome Android can get stuck "paused"
+  if (synth.speaking || synth.pending) cancelSpeech();
+}
+
+function afterCancelDelay(fn) {
+  const wait = 150 - (performance.now() - lastCancelAt);
+  if (wait > 0) setTimeout(fn, wait); else fn();
+}
+
+// Speak one short text with no UI updates (used by the debug "Sound test")
+export function sayOnce(text, voice) {
+  if (!synth) return;
+  prepareToSpeak();
+  afterCancelDelay(() => {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; }   // never a lang without its voice
+    u.onerror = (e) => { lastError = e.error; };
+    synth.speak(u);
+  });
+}
+
+// Numbers for the ?debug=1 panel
+export function speechDebug() {
+  return {
+    voiceCount: getVoices().length,
+    speaking: synth?.speaking, paused: synth?.paused, pending: synth?.pending,
+    lastError,
+  };
 }
 
 // ---------- Sentences ----------
@@ -72,11 +125,11 @@ export function createSpeaker(handlers) {
 
   function speakFrom(i) {
     const myRun = ++run;
-    if (synth.speaking || synth.pending) synth.cancel();
+    prepareToSpeak();
     index = i;
     status = 'speaking';
     handlers.onStart?.();
-    sayNext(myRun);
+    afterCancelDelay(() => sayNext(myRun));   // immediate unless we just cancelled
   }
 
   function sayNext(myRun) {
@@ -89,7 +142,7 @@ export function createSpeaker(handlers) {
     const s = sentences[index];
     const u = new SpeechSynthesisUtterance(s.text);
     u.voice = voice;
-    u.lang = voice.lang;
+    u.lang = voice.lang;                       // always the voice's own lang (Android goes silent otherwise)
     u.rate = 0.9;                              // a little slower than normal: calmer
     u.volume = volume;
     u.onstart = () => { if (myRun === run) handlers.onSentence?.(s.start, s.start + s.text.length); };
@@ -97,6 +150,7 @@ export function createSpeaker(handlers) {
     u.onboundary = (e) => { if (myRun === run && e.name !== 'sentence') handlers.onWord?.(s.start + e.charIndex); };
     u.onend = () => { if (myRun === run) { index++; sayNext(myRun); } };
     u.onerror = (e) => {
+      lastError = e.error;
       if (myRun !== run || e.error === 'interrupted' || e.error === 'canceled') return;
       status = 'idle';
       handlers.onError?.(e.error);
@@ -117,13 +171,13 @@ export function createSpeaker(handlers) {
     pause() {
       if (status !== 'speaking') return;
       run++;
-      synth.cancel();
+      cancelSpeech();
       status = 'paused';
     },
     resume() { if (status === 'paused') speakFrom(index); },
     stop() {
       run++;
-      if (synth) synth.cancel();
+      if (synth && (synth.speaking || synth.pending || synth.paused)) cancelSpeech();
       status = 'idle';
     },
     setVolume(v) { volume = v; },              // applies from the next sentence

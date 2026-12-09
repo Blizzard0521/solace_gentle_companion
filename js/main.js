@@ -3,8 +3,8 @@
 
 import { createOrb } from './orb.js';   // like: from orb import create_orb
 import {
-  speechSupported, loadVoices, onVoicesChanged, findVoice, createSpeaker,
-  recognitionSupported, createListener,
+  speechSupported, loadVoices, onVoicesChanged, getVoices, findVoice, createSpeaker,
+  recognitionSupported, createListener, sayOnce, speechDebug,
 } from './speech.js';
 import * as sound from './sound.js';   // like: import sound
 import { findAnswer } from './qa.js';
@@ -90,7 +90,12 @@ function highlightWord(charIndex) {
 }
 
 // ================= Read aloud (speechSynthesis) =================
-const voiceForLang = () => findVoice(state.voices, lang().voiceLangs);
+// Re-run on every use, so late-loading Android voices are picked up.
+// English may fall back to the device's default voice; other languages may not.
+function voiceForLang() {
+  if (!state.voices.length) state.voices = getVoices();   // Android: list may fill in without an event
+  return findVoice(state.voices, lang().voiceLangs, navigator.onLine, state.lang === 'en');
+}
 
 const speaker = createSpeaker({
   onStart() {
@@ -241,6 +246,35 @@ function updateMic() {
   if (note) els.micNote.textContent = t(note);
 }
 
+// ================= Debug panel (only with ?debug=1 in the URL) =================
+function setupDebug() {
+  if (new URLSearchParams(location.search).get('debug') !== '1') return;
+  $('debug').hidden = false;
+  const refresh = () => {
+    const v = voiceForLang();
+    const sp = speechDebug();
+    $('debug-info').textContent = [
+      `voices: ${sp.voiceCount}`,
+      `selected voice: ${v ? `${v.name} (${v.lang})${v.localService ? '' : ' [network]'}` : 'none'}`,
+      `language: ${state.lang} (online: ${navigator.onLine})`,
+      `AudioContext: ${sound.audioState()}`,
+      `speechSynthesis: speaking=${sp.speaking} paused=${sp.paused} pending=${sp.pending}`,
+      `last speech error: ${sp.lastError || 'none'}`,
+    ].join('\n');
+  };
+  setInterval(refresh, 500);
+  refresh();
+  // Sound test: chime (Web Audio) + "Test" in English (speechSynthesis)
+  $('btn-sound-test').addEventListener('click', () => {
+    speaker.stop();                       // stop any reading first, so the UI stays in sync
+    finishSpeaking();
+    sound.unlockAudio();
+    sound.chime();
+    const en = state.content.languages.en.voiceLangs;
+    sayOnce('Test', findVoice(getVoices(), en, navigator.onLine, true));
+  });
+}
+
 // ================= Language switch =================
 function applyLanguage(code) {
   speaker.stop();                       // don't keep talking in the old language
@@ -314,8 +348,9 @@ async function init() {
     speaker.setVolume(v);
   });
   sound.setVolume(Number(els.volume.value));
-  // Autoplay rules: audio may only start after the user interacts with the page
-  document.addEventListener('pointerdown', sound.unlockAudio);
+  // Autoplay rules: audio may only start inside a user gesture. 'click' counts as a
+  // gesture on Android; 'pointerdown' from a finger does not.
+  document.addEventListener('click', sound.unlockAudio);
   document.addEventListener('keydown', sound.unlockAudio);
 
   const saved = localStorage.getItem('gc-lang');
@@ -325,7 +360,8 @@ async function init() {
   state.voices = await loadVoices();
   console.log('Voices:', state.voices.map((v) => `${v.name} (${v.lang})`));
   checkVoice();
-  onVoicesChanged(() => { state.voices = speechSynthesis.getVoices(); checkVoice(); });
+  onVoicesChanged(() => { state.voices = getVoices(); checkVoice(); });
+  setupDebug();
 
   // Online/offline: recognition and cloud voices need internet, so re-check both
   const onNetworkChange = () => { updateMic(); checkVoice(); };
