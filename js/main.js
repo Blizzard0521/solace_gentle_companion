@@ -3,6 +3,7 @@
 
 import { createOrb } from './orb.js';   // like: from orb import create_orb
 import { speechSupported, loadVoices, onVoicesChanged, findVoice, createSpeaker } from './speech.js';
+import * as sound from './sound.js';   // like: import sound
 
 // ---- App state (like a small Python dict holding "global" values) ----
 const state = {
@@ -82,6 +83,7 @@ const voiceForLang = () => findVoice(state.voices, lang().voiceLangs);
 
 const speaker = createSpeaker({
   onStart() {
+    sound.startTone();                            // soft tone fades in
     state.orb.setState('speaking');
     setStatus('statusSpeaking');
     updateButtons();
@@ -91,7 +93,10 @@ const speaker = createSpeaker({
     state.orb.pulse();                            // the orb "kicks" on every word
     if (state.speakingStep) highlightWord(charIndex);
   },
-  onEnd() { finishSpeaking(); },
+  onEnd() {
+    if (state.speakingStep) sound.chime();        // gentle "ding" when the whole step is done
+    finishSpeaking();
+  },
   onError(code) {
     console.warn('Speech error:', code);     // e.g. 'network' if a cloud voice goes offline
     finishSpeaking();
@@ -100,6 +105,7 @@ const speaker = createSpeaker({
 });
 
 function finishSpeaking() {
+  sound.stopTone();                               // tone fades out
   clearHighlight();
   state.orb.setState('idle');
   setStatus('statusReady');
@@ -111,6 +117,7 @@ function speak(text, isStep) {
   if (!voice) { showNoVoice(); return; }          // never fail silently
   state.lastSpoken = { text, isStep };
   state.speakingStep = isStep;
+  sound.unlockAudio();                            // we are inside a tap, so audio is allowed
   speaker.setVolume(Number(els.volume.value));
   speaker.speak(text, voice);
 }
@@ -193,6 +200,7 @@ async function init() {
   els.pause.addEventListener('click', () => {
     if (speaker.status === 'speaking') {
       speaker.pause();
+      sound.stopTone();
       clearHighlight();
       state.orb.setState('idle');
       setStatus('statusReady');
@@ -201,7 +209,16 @@ async function init() {
       speaker.resume();
     }
   });
-  els.volume.addEventListener('input', () => speaker.setVolume(Number(els.volume.value)));
+  // One slider controls both: the Web Audio master gain and the speech volume
+  els.volume.addEventListener('input', () => {
+    const v = Number(els.volume.value);
+    sound.setVolume(v);
+    speaker.setVolume(v);
+  });
+  sound.setVolume(Number(els.volume.value));
+  // Autoplay rules: audio may only start after the user interacts with the page
+  document.addEventListener('pointerdown', sound.unlockAudio);
+  document.addEventListener('keydown', sound.unlockAudio);
 
   const saved = localStorage.getItem('gc-lang');
   applyLanguage(saved in state.content.languages ? saved : 'en');
