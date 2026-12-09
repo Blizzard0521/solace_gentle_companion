@@ -1,8 +1,11 @@
 // main.js – the entry point. It loads the content and wires the UI together.
-// Later steps import orb.js, speech.js, sound.js and qa.js here.
+// Later steps import speech.js, sound.js and qa.js here.
+
+import { createOrb } from './orb.js';   // like: from orb import create_orb
 
 // ---- App state (like a small Python dict holding "global" values) ----
 const state = {
+  orb: null,          // the WebGL orb (or its static fallback)
   content: null,      // the parsed data/content.json
   lang: 'en',         // 'en' | 'ms' | 'zh' | 'ta'
   statusKey: 'statusReady', // which status message is showing (so we can re-translate it)
@@ -64,6 +67,12 @@ function applyLanguage(lang) {
 
 // ---- Start-up ----
 async function init() {
+  // Orb first, so it is visible even while content loads.
+  // Add ?static to the URL to test the fallback circle on purpose.
+  state.orb = createOrb($('orb'), $('orb-fallback'), {
+    forceStatic: new URLSearchParams(location.search).has('static'),
+  });
+
   try {
     state.content = await loadContent();
   } catch (err) {
@@ -77,6 +86,16 @@ async function init() {
   els.langButtons.forEach((btn) => {
     btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
   });
+
+  // TEMPORARY (Step 2): orb preview buttons
+  const statusFor = { idle: 'statusReady', speaking: 'statusSpeaking', listening: 'statusListening', static: 'statusNoVoice' };
+  document.querySelectorAll('[data-orb]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.orb.setState(btn.dataset.orb);
+      setStatus(statusFor[btn.dataset.orb]);
+    });
+  });
+  $('dev-pulse').addEventListener('click', () => state.orb.pulse());
 
   const saved = localStorage.getItem('gc-lang');
   applyLanguage(saved in state.content.languages ? saved : 'en');

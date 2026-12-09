@@ -36,6 +36,14 @@
       </div>
       <!-- role="status" + aria-live="polite": screen readers announce changes when the user is idle -->
       <p id="status" class="status" role="status" aria-live="polite">Ready</p>
+      <!-- TEMPORARY (Step 2): preview the orb states. Removed in a later step. -->
+      <div class="dev-tools" aria-label="Orb test buttons (temporary)">
+        <button type="button" data-orb="idle">Idle</button>
+        <button type="button" data-orb="speaking">Speaking</button>
+        <button type="button" data-orb="listening">Listening</button>
+        <button type="button" data-orb="static">Static</button>
+        <button type="button" id="dev-pulse">Pulse (word)</button>
+      </div>
     </section>
 
     <!-- 4. Step card -->
