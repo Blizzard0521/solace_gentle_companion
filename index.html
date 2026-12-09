@@ -5,14 +5,95 @@
   <!-- Makes the page fit phone screens instead of showing a zoomed-out desktop page -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gentle Companion – Solace</title>
-  <!-- Relative path ("style.css", not "/style.css") so it also works under a GitHub Pages sub-folder -->
+  <meta name="description" content="Reads one estate step aloud, calmly, and answers spoken questions.">
+  <!-- Relative paths (no leading "/") so the app also works under a GitHub Pages sub-folder -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Gentle Companion</h1>
-    <p id="status">Step 0: the page loads (but main.js has not run yet).</p>
-  </main>
+  <div class="app">
+
+    <!-- 1. Header + context chip -->
+    <header class="app-header">
+      <h1>Gentle Companion</h1>
+      <p class="chip" data-i18n="chip">Amanah Raya Berhad · Summary administration · Step 3 of 10</p>
+    </header>
+
+    <!-- 2. Language switch. aria-pressed tells screen readers which one is selected.
+         The aria-label contains the visible text (WCAG "label in name"). -->
+    <nav class="lang-switch" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" aria-label="EN – English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ms" lang="ms" aria-label="BM – Bahasa Melayu" aria-pressed="false">BM</button>
+      <button type="button" data-lang="zh" lang="zh-CN" aria-label="中文 – Chinese" aria-pressed="false">中文</button>
+      <button type="button" data-lang="ta" lang="ta" aria-label="தமிழ் – Tamil" aria-pressed="false">தமிழ்</button>
+    </nav>
+
+    <!-- 3. Orb + status. The canvas (WebGL) is switched on in Step 2;
+         until then (and as the fallback) a static CSS circle is shown. -->
+    <section class="orb-area" aria-label="Voice status">
+      <div class="orb-box">
+        <canvas id="orb" width="440" height="440" hidden aria-hidden="true"></canvas>
+        <div id="orb-fallback" class="orb-fallback" aria-hidden="true"></div>
+      </div>
+      <!-- role="status" + aria-live="polite": screen readers announce changes when the user is idle -->
+      <p id="status" class="status" role="status" aria-live="polite">Ready</p>
+    </section>
+
+    <!-- 4. Step card -->
+    <section class="card" aria-labelledby="step-title">
+      <h2 id="step-title" data-i18n="stepTitle">Open an estate file</h2>
+      <p id="step-text" class="step-text">Loading…</p>
+    </section>
+
+    <!-- 5. Playback controls (wired up in Steps 3 and 4) -->
+    <section class="controls" aria-label="Playback controls">
+      <button id="btn-read" class="btn btn-primary" type="button" data-i18n="read">Read this step</button>
+      <div class="row">
+        <button id="btn-pause" class="btn" type="button" data-i18n="pause">Pause</button>
+        <button id="btn-replay" class="btn" type="button" data-i18n="replay">Replay</button>
+      </div>
+      <label class="volume" for="volume">
+        <span data-i18n="volume">Volume</span>
+        <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6">
+      </label>
+    </section>
+
+    <!-- 6. Voice question (wired up in Step 5) -->
+    <section class="card ask-card" aria-label="Ask a question">
+      <button id="btn-mic" class="btn btn-ai" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+        </svg>
+        <span data-i18n="ask">Ask a question</span>
+      </button>
+      <p id="transcript" class="transcript" aria-live="polite" data-i18n="transcriptHint">Tap “Ask a question”, then speak.</p>
+      <p id="mic-note" class="note" hidden></p>
+    </section>
+
+    <!-- 7. Answer card -->
+    <section class="card answer-card" aria-labelledby="answer-title">
+      <h2 id="answer-title" data-i18n="answerTitle">Answer</h2>
+      <p id="answer-text" class="answer-text" aria-live="polite">Your answer will appear here.</p>
+      <div class="answer-meta">
+        <span class="source" data-i18n="source">Source: Solace glossary</span>
+        <span class="badge-warning" data-i18n="notLegal">Not legal advice</span>
+      </div>
+      <button id="btn-listen" class="btn" type="button" data-i18n="listen" disabled>Listen</button>
+    </section>
+
+    <!-- 8. What to bring -->
+    <section class="card" aria-labelledby="bring-title">
+      <h2 id="bring-title" data-i18n="bringTitle">What to bring</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox"> <span data-i18n="bring1">Original certified death certificate</span></label></li>
+        <li><label><input type="checkbox"> <span data-i18n="bring2">Identity cards of all heirs</span></label></li>
+      </ul>
+    </section>
+
+    <!-- 9. Footer (always English, required disclaimer) -->
+    <footer class="app-footer">
+      <p>Student concept prototype – not affiliated with Amanah Raya Berhad</p>
+    </footer>
+  </div>
 
   <!-- type="module" lets us use import/export between JS files (like Python modules) -->
   <script type="module" src="js/main.js"></script>

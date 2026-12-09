@@ -1,0 +1,300 @@
+{
+  "step": { "number": 3, "total": 10 },
+
+  "languages": {
+    "en": {
+      "label": "EN",
+      "htmlLang": "en",
+      "voiceLangs": ["en-MY", "en-GB", "en-US"],
+      "recognitionLang": "en-GB",
+      "stepText": "Next, visit Amanah Raya to open a file for the estate. Bring the original certified death certificate and the identity cards of all heirs. Most visits take about an hour. You can go when you feel ready.",
+      "ui": {
+        "chip": "Amanah Raya Berhad · Summary administration · Step 3 of 10",
+        "stepTitle": "Open an estate file",
+        "read": "Read this step",
+        "pause": "Pause",
+        "resume": "Resume",
+        "replay": "Replay",
+        "volume": "Volume",
+        "ask": "Ask a question",
+        "transcriptHint": "Tap “Ask a question”, then speak.",
+        "answerTitle": "Answer",
+        "answerPlaceholder": "Your answer will appear here.",
+        "source": "Source: Solace glossary",
+        "notLegal": "Not legal advice",
+        "listen": "Listen",
+        "bringTitle": "What to bring",
+        "bring1": "Original certified death certificate",
+        "bring2": "Identity cards of all heirs",
+        "statusReady": "Ready",
+        "statusSpeaking": "Speaking…",
+        "statusListening": "Listening…",
+        "statusNoVoice": "Voice not available",
+        "noVoiceLong": "Voice not available for this language on this device",
+        "noMatch": "I can only answer questions about this step. Please ask Amanah Raya or a professional.",
+        "micUnsupported": "Voice questions are not supported in this browser. Please try Chrome.",
+        "offline": "You are offline. Reading aloud still works, but voice questions need an internet connection."
+      }
+    },
+
+    "ms": {
+      "label": "BM",
+      "htmlLang": "ms",
+      "voiceLangs": ["ms-MY"],
+      "recognitionLang": "ms-MY",
+      "stepText": "Seterusnya, kunjungi Amanah Raya untuk membuka fail bagi harta pusaka. Bawa sijil kematian asal yang diperakui dan kad pengenalan semua waris. Kebanyakan lawatan mengambil masa kira-kira satu jam. Anda boleh pergi apabila anda sudah bersedia.",
+      "ui": {
+        "chip": "Amanah Raya Berhad · Pentadbiran ringkas · Langkah 3 daripada 10",
+        "stepTitle": "Buka fail harta pusaka",
+        "read": "Baca langkah ini",
+        "pause": "Jeda",
+        "resume": "Sambung",
+        "replay": "Ulang",
+        "volume": "Kelantangan",
+        "ask": "Tanya soalan",
+        "transcriptHint": "Tekan “Tanya soalan”, kemudian bercakap.",
+        "answerTitle": "Jawapan",
+        "answerPlaceholder": "Jawapan anda akan dipaparkan di sini.",
+        "source": "Sumber: Glosari Solace",
+        "notLegal": "Bukan nasihat undang-undang",
+        "listen": "Dengar",
+        "bringTitle": "Apa yang perlu dibawa",
+        "bring1": "Sijil kematian asal yang diperakui",
+        "bring2": "Kad pengenalan semua waris",
+        "statusReady": "Sedia",
+        "statusSpeaking": "Sedang bercakap…",
+        "statusListening": "Sedang mendengar…",
+        "statusNoVoice": "Suara tidak tersedia",
+        "noVoiceLong": "Suara tidak tersedia untuk bahasa ini pada peranti ini",
+        "noMatch": "Saya hanya boleh menjawab soalan tentang langkah ini. Sila tanya Amanah Raya atau seorang profesional.",
+        "micUnsupported": "Soalan suara tidak disokong dalam pelayar ini. Sila cuba Chrome.",
+        "offline": "Anda di luar talian. Bacaan suara masih berfungsi, tetapi soalan suara memerlukan sambungan internet."
+      }
+    },
+
+    "zh": {
+      "needs_native_check": true,
+      "label": "中文",
+      "htmlLang": "zh-CN",
+      "voiceLangs": ["zh-CN"],
+      "recognitionLang": "zh-CN",
+      "stepText": "接下来，请前往Amanah Raya为遗产开立档案。请携带经认证的死亡证明书正本，以及所有继承人的身份证。大多数访问约需一小时。您可以在准备好的时候再去。",
+      "ui": {
+        "chip": "Amanah Raya Berhad · 简易遗产管理 · 第3步（共10步）",
+        "stepTitle": "开立遗产档案",
+        "read": "朗读此步骤",
+        "pause": "暂停",
+        "resume": "继续",
+        "replay": "重播",
+        "volume": "音量",
+        "ask": "提问",
+        "transcriptHint": "点击“提问”，然后说话。",
+        "answerTitle": "回答",
+        "answerPlaceholder": "答案将显示在这里。",
+        "source": "来源：Solace 词汇表",
+        "notLegal": "非法律意见",
+        "listen": "收听",
+        "bringTitle": "需要携带的文件",
+        "bring1": "经认证的死亡证明书正本",
+        "bring2": "所有继承人的身份证",
+        "statusReady": "就绪",
+        "statusSpeaking": "正在朗读…",
+        "statusListening": "正在聆听…",
+        "statusNoVoice": "语音不可用",
+        "noVoiceLong": "此设备不支持该语言的语音",
+        "noMatch": "我只能回答与此步骤有关的问题。请咨询Amanah Raya或专业人士。",
+        "micUnsupported": "此浏览器不支持语音提问。请使用Chrome。",
+        "offline": "您目前处于离线状态。朗读仍可使用，但语音提问需要网络连接。"
+      }
+    },
+
+    "ta": {
+      "needs_native_check": true,
+      "label": "தமிழ்",
+      "htmlLang": "ta",
+      "voiceLangs": ["ta-IN", "ta-MY"],
+      "recognitionLang": "ta-IN",
+      "stepText": "அடுத்து, சொத்துக்கான கோப்பைத் திறக்க அமானா ராயாவுக்குச் செல்லுங்கள். சான்றளிக்கப்பட்ட அசல் இறப்புச் சான்றிதழையும் அனைத்து வாரிசுகளின் அடையாள அட்டைகளையும் கொண்டு வாருங்கள். பெரும்பாலான வருகைகள் சுமார் ஒரு மணி நேரம் ஆகும். நீங்கள் தயாராக உணரும்போது செல்லலாம்.",
+      "ui": {
+        "chip": "Amanah Raya Berhad · சுருக்க நிர்வாகம் · படி 3 / 10",
+        "stepTitle": "சொத்துக் கோப்பைத் திறத்தல்",
+        "read": "இந்தப் படியைப் படிக்கவும்",
+        "pause": "இடைநிறுத்து",
+        "resume": "தொடர்",
+        "replay": "மீண்டும் இயக்கு",
+        "volume": "ஒலியளவு",
+        "ask": "கேள்வி கேளுங்கள்",
+        "transcriptHint": "“கேள்வி கேளுங்கள்” என்பதைத் தட்டி, பிறகு பேசுங்கள்.",
+        "answerTitle": "பதில்",
+        "answerPlaceholder": "உங்கள் பதில் இங்கே தோன்றும்.",
+        "source": "மூலம்: Solace சொற்களஞ்சியம்",
+        "notLegal": "சட்ட ஆலோசனை அல்ல",
+        "listen": "கேளுங்கள்",
+        "bringTitle": "கொண்டு வர வேண்டியவை",
+        "bring1": "சான்றளிக்கப்பட்ட அசல் இறப்புச் சான்றிதழ்",
+        "bring2": "அனைத்து வாரிசுகளின் அடையாள அட்டைகள்",
+        "statusReady": "தயார்",
+        "statusSpeaking": "பேசுகிறது…",
+        "statusListening": "கேட்கிறது…",
+        "statusNoVoice": "குரல் கிடைக்கவில்லை",
+        "noVoiceLong": "இந்தச் சாதனத்தில் இந்த மொழிக்கான குரல் கிடைக்கவில்லை",
+        "noMatch": "இந்தப் படியைப் பற்றிய கேள்விகளுக்கு மட்டுமே என்னால் பதிலளிக்க முடியும். அமானா ராயா அல்லது ஒரு நிபுணரிடம் கேளுங்கள்.",
+        "micUnsupported": "இந்த உலாவியில் குரல் கேள்விகள் ஆதரிக்கப்படவில்லை. Chrome-ஐப் பயன்படுத்துங்கள்.",
+        "offline": "நீங்கள் இணைய இணைப்பில் இல்லை. உரக்கப் படித்தல் இன்னும் வேலை செய்யும், ஆனால் குரல் கேள்விகளுக்கு இணையம் தேவை."
+      }
+    }
+  },
+
+  "qa": [
+    {
+      "id": "surat-kuasa",
+      "en": {
+        "q": "What is a surat kuasa mentadbir?",
+        "a": "It is a letter from Amanah Raya that gives you authority to manage the estate. You show it to each bank or institution so they can release the deceased person's money or assets to the heirs.",
+        "keywords": ["surat kuasa", "kuasa", "mentadbir", "letter", "authority"]
+      },
+      "ms": {
+        "q": "Apakah surat kuasa mentadbir?",
+        "a": "Ia ialah surat daripada Amanah Raya yang memberi anda kuasa untuk mentadbir harta pusaka. Anda tunjukkan surat ini kepada setiap bank atau institusi supaya mereka boleh menyerahkan wang atau aset si mati kepada waris.",
+        "keywords": ["surat kuasa", "kuasa", "mentadbir", "surat"]
+      },
+      "zh": {
+        "needs_native_check": true,
+        "q": "什么是管理授权书（surat kuasa mentadbir）？",
+        "a": "这是Amanah Raya发出的信函，授权您管理遗产。您需要向每家银行或机构出示此信，他们才能把已故者的钱或资产交给继承人。",
+        "keywords": ["授权书", "授权", "surat", "kuasa"]
+      },
+      "ta": {
+        "needs_native_check": true,
+        "q": "நிர்வாக அதிகாரக் கடிதம் (surat kuasa mentadbir) என்றால் என்ன?",
+        "a": "இது சொத்தை நிர்வகிக்க உங்களுக்கு அதிகாரம் வழங்கும் அமானா ராயாவின் கடிதம். இறந்தவரின் பணம் அல்லது சொத்துகளை வாரிசுகளுக்கு வழங்க, ஒவ்வொரு வங்கி அல்லது நிறுவனத்திடமும் இதைக் காட்டுவீர்கள்.",
+        "keywords": ["அதிகாரக் கடிதம்", "கடிதம்", "அதிகார", "surat", "kuasa"]
+      }
+    },
+    {
+      "id": "why-amanah-raya",
+      "en": {
+        "q": "Why Amanah Raya and not the Land Office?",
+        "a": "When an estate is worth RM600,000 or less and has only movable property, such as bank accounts, EPF, ASNB units, takaful or a car, Amanah Raya can handle it through summary administration. The Land Office handles small estates that include land or a house.",
+        "keywords": ["land office", "land", "house", "instead", "why amanah"]
+      },
+      "ms": {
+        "q": "Mengapa Amanah Raya dan bukan Pejabat Tanah?",
+        "a": "Jika harta pusaka bernilai RM600,000 atau kurang dan hanya terdiri daripada harta alih, seperti akaun bank, KWSP, unit ASNB, takaful atau kereta, Amanah Raya boleh mengendalikannya melalui pentadbiran ringkas. Pejabat Tanah mengendalikan harta pusaka kecil yang termasuk tanah atau rumah.",
+        "keywords": ["pejabat tanah", "tanah", "rumah", "kenapa amanah", "mengapa amanah"]
+      },
+      "zh": {
+        "needs_native_check": true,
+        "q": "为什么去Amanah Raya而不是土地局？",
+        "a": "如果遗产价值不超过RM600,000，并且只有动产，例如银行账户、公积金（EPF）、ASNB单位信托、伊斯兰保险或汽车，Amanah Raya可以通过简易遗产管理处理。包含土地或房屋的小额遗产则由土地局处理。",
+        "keywords": ["土地局", "土地", "房屋", "房子", "为什么"]
+      },
+      "ta": {
+        "needs_native_check": true,
+        "q": "நில அலுவலகத்திற்குப் பதிலாக ஏன் அமானா ராயா?",
+        "a": "சொத்தின் மதிப்பு RM600,000 அல்லது அதற்குக் குறைவாக இருந்து, வங்கிக் கணக்குகள், EPF, ASNB யூனிட்கள், தகாஃபுல் அல்லது கார் போன்ற அசையும் சொத்துகள் மட்டுமே இருந்தால், அமானா ராயா சுருக்க நிர்வாகம் மூலம் அதைக் கையாளும். நிலம் அல்லது வீடு உள்ள சிறிய சொத்துகளை நில அலுவலகம் கையாளும்.",
+        "keywords": ["நில அலுவலக", "நிலம்", "வீடு", "ஏன்"]
+      }
+    },
+    {
+      "id": "what-to-bring",
+      "en": {
+        "q": "What do I need to bring?",
+        "a": "Bring the original certified death certificate and the identity cards of all heirs. Amanah Raya may ask for more documents, such as account statements, so it helps to bring any you have.",
+        "keywords": ["bring", "document", "certificate", "identity card", "ic", "papers"]
+      },
+      "ms": {
+        "q": "Apa yang perlu saya bawa?",
+        "a": "Bawa sijil kematian asal yang diperakui dan kad pengenalan semua waris. Amanah Raya mungkin meminta dokumen lain, seperti penyata akaun, jadi lebih baik bawa apa yang anda ada.",
+        "keywords": ["bawa", "dokumen", "sijil", "kad pengenalan", "ic"]
+      },
+      "zh": {
+        "needs_native_check": true,
+        "q": "我需要带什么？",
+        "a": "请携带经认证的死亡证明书正本，以及所有继承人的身份证。Amanah Raya可能还会要求其他文件，例如账户结单，所以最好带上您手头的文件。",
+        "keywords": ["带", "文件", "证明", "身份证"]
+      },
+      "ta": {
+        "needs_native_check": true,
+        "q": "நான் என்ன கொண்டு வர வேண்டும்?",
+        "a": "சான்றளிக்கப்பட்ட அசல் இறப்புச் சான்றிதழையும் அனைத்து வாரிசுகளின் அடையாள அட்டைகளையும் கொண்டு வாருங்கள். கணக்கு அறிக்கைகள் போன்ற வேறு ஆவணங்களையும் அமானா ராயா கேட்கலாம், எனவே உங்களிடம் உள்ளவற்றைக் கொண்டு வருவது நல்லது.",
+        "keywords": ["கொண்டு வர", "ஆவண", "சான்றிதழ்", "அடையாள அட்டை"]
+      }
+    },
+    {
+      "id": "how-long",
+      "en": {
+        "q": "How long does it take?",
+        "a": "Most visits to open the file take about an hour. The whole process, until you receive the surat kuasa mentadbir, usually takes longer and can take several weeks or more. Amanah Raya will tell you what to expect.",
+        "keywords": ["how long", "long", "time", "hour", "wait", "weeks"]
+      },
+      "ms": {
+        "q": "Berapa lama masa diambil?",
+        "a": "Kebanyakan lawatan untuk membuka fail mengambil masa kira-kira satu jam. Keseluruhan proses, sehingga anda menerima surat kuasa mentadbir, biasanya lebih lama dan boleh mengambil masa beberapa minggu atau lebih. Amanah Raya akan memberitahu anda apa yang dijangkakan.",
+        "keywords": ["berapa lama", "lama", "masa", "jam", "tempoh", "minggu"]
+      },
+      "zh": {
+        "needs_native_check": true,
+        "q": "需要多长时间？",
+        "a": "大多数开立档案的访问约需一小时。整个过程直到您收到管理授权书，通常需要更长时间，可能要几个星期或更久。Amanah Raya会告诉您大概需要多久。",
+        "keywords": ["多长", "多久", "时间", "小时"]
+      },
+      "ta": {
+        "needs_native_check": true,
+        "q": "எவ்வளவு நேரம் ஆகும்?",
+        "a": "கோப்பைத் திறக்கும் பெரும்பாலான வருகைகள் சுமார் ஒரு மணி நேரம் ஆகும். நிர்வாக அதிகாரக் கடிதம் கிடைக்கும் வரையிலான முழுச் செயல்முறைக்கு பொதுவாக அதிக காலம், சில வாரங்கள் அல்லது அதற்கு மேல் ஆகலாம். என்ன எதிர்பார்க்கலாம் என்பதை அமானா ராயா உங்களுக்குச் சொல்லும்.",
+        "keywords": ["எவ்வளவு நேரம்", "நேரம்", "காலம்", "மணி"]
+      }
+    },
+    {
+      "id": "legal-advice",
+      "en": {
+        "q": "Is this legal advice?",
+        "a": "No. Solace is a guide to help you understand the steps. It is not legal advice. For advice about your situation, please speak to Amanah Raya or a lawyer.",
+        "keywords": ["legal", "advice", "lawyer", "law"]
+      },
+      "ms": {
+        "q": "Adakah ini nasihat undang-undang?",
+        "a": "Tidak. Solace ialah panduan untuk membantu anda memahami langkah-langkah ini. Ia bukan nasihat undang-undang. Untuk nasihat tentang keadaan anda, sila bercakap dengan Amanah Raya atau peguam.",
+        "keywords": ["undang-undang", "undang", "nasihat", "peguam"]
+      },
+      "zh": {
+        "needs_native_check": true,
+        "q": "这是法律意见吗？",
+        "a": "不是。Solace是帮助您了解步骤的指南，不是法律意见。如需针对您情况的建议，请咨询Amanah Raya或律师。",
+        "keywords": ["法律", "律师", "意见", "建议"]
+      },
+      "ta": {
+        "needs_native_check": true,
+        "q": "இது சட்ட ஆலோசனையா?",
+        "a": "இல்லை. Solace என்பது படிகளைப் புரிந்துகொள்ள உதவும் ஒரு வழிகாட்டி மட்டுமே. இது சட்ட ஆலோசனை அல்ல. உங்கள் நிலைமை குறித்த ஆலோசனைக்கு, அமானா ராயா அல்லது ஒரு வழக்கறிஞரிடம் பேசுங்கள்.",
+        "keywords": ["சட்ட", "ஆலோசனை", "வழக்கறிஞர்"]
+      }
+    },
+    {
+      "id": "all-heirs",
+      "en": {
+        "q": "Do all the heirs need to come?",
+        "a": "Not always. Usually the person applying goes, bringing the identity cards of all heirs. Amanah Raya may ask other heirs to sign or attend later. Call them before your visit to check.",
+        "keywords": ["heirs", "heir", "family", "everyone", "come", "attend", "together"]
+      },
+      "ms": {
+        "q": "Adakah semua waris perlu hadir?",
+        "a": "Tidak semestinya. Biasanya pemohon yang hadir dengan membawa kad pengenalan semua waris. Amanah Raya mungkin meminta waris lain menandatangani atau hadir kemudian. Hubungi mereka sebelum lawatan untuk memastikan.",
+        "keywords": ["semua waris", "waris", "hadir", "datang", "keluarga", "adik-beradik"]
+      },
+      "zh": {
+        "needs_native_check": true,
+        "q": "所有继承人都需要到场吗？",
+        "a": "不一定。通常由申请人前往，并携带所有继承人的身份证。Amanah Raya之后可能会要求其他继承人签名或到场。前往之前请先致电确认。",
+        "keywords": ["继承人", "到场", "都要去", "家人", "一起"]
+      },
+      "ta": {
+        "needs_native_check": true,
+        "q": "எல்லா வாரிசுகளும் வர வேண்டுமா?",
+        "a": "எப்போதும் இல்லை. பொதுவாக விண்ணப்பதாரர் அனைத்து வாரிசுகளின் அடையாள அட்டைகளுடன் செல்வார். மற்ற வாரிசுகள் பின்னர் கையெழுத்திட அல்லது வருமாறு அமானா ராயா கேட்கலாம். செல்வதற்கு முன் அவர்களை அழைத்து உறுதிப்படுத்துங்கள்.",
+        "keywords": ["வாரிசு", "எல்லோரும்", "குடும்ப", "வர வேண்டு"]
+      }
+    }
+  ]
+}
