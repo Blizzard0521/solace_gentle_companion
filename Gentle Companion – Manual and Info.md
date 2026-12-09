@@ -59,6 +59,8 @@ Loads content.json, switches language, and connects every button to the right mo
 - Every translatable element has `data-i18n="key"`; `applyLanguage()` loops over them and swaps the text. It also sets `<html lang>` so screen readers pronounce BM, Chinese and Tamil correctly.
 - `renderStepText()` wraps every word in a `<span data-start=…>` using `Intl.Segmenter` (which also splits Chinese). A boundary event's character index finds the matching span.
 - Voice-not-available, recognition-unsupported and offline all show a visible note: the app never fails silently.
+- `voiceForLang()` re-runs voice selection on every tap and on `voiceschanged`, because Android loads voices late. Only English may fall back to the device's default voice.
+- `setupDebug()` shows a debug panel only when the URL has `?debug=1`: voice count, chosen voice, AudioContext state, `speaking`/`paused`/`pending`, the last speech error, and a **Sound test** button (chime + "Test").
 
 ### orb.js – WebGL
 
@@ -73,14 +75,17 @@ Builds the shader program once, then redraws every frame with `requestAnimationF
 ### speech.js – Web Speech
 
 - `loadVoices()` returns a Promise that resolves on `voiceschanged` or after 2.5 s, because voices often load late and Safari may never fire the event.
-- `findVoice()` prefers on-device voices first (they work offline and send word events), then network voices only when online, then any voice with the same base language.
+- `findVoice()` order: on-device voice for each exact code, then network voices (only when online), then any voice whose lang starts with the same prefix (`en`), then, for English only, the device's default voice. `u.lang` is always set to the chosen voice's own lang, never a locale without a voice.
+- **Android fix:** Chrome Android can silently drop a `speak()` that comes straight after `cancel()`. `cancelSpeech()` records the time, and `afterCancelDelay()` waits until 150 ms have passed. With no recent cancel it speaks immediately, which keeps the first `speak()` of a tap synchronous for iOS.
+- `prepareToSpeak()` calls `resume()` first if `speechSynthesis.paused` is stuck on (another Chrome Android bug), then cancels anything still queued.
 - `createSpeaker()` speaks one sentence at a time at rate 0.9. A `run` counter ignores events from a stopped run, like a cancellation token.
 - **Pause** cancels and remembers the sentence; **Resume** restarts that sentence. We avoid `speechSynthesis.pause()` because it is unreliable on Android.
 - `createListener()` sets `lang`, `interimResults = true` and `continuous = false`, and reports interim text, final text and errors (`not-allowed`, `no-speech`, `network`).
 
 ### sound.js – Web Audio
 
-- `unlockAudio()` creates the `AudioContext` on the first tap and resumes it if iOS suspended it.
+- `unlockAudio()` creates the `AudioContext` inside a `click`/`keydown` handler and resumes it if it is not `running`. A finger's `pointerdown` does not count as a user gesture on Android, which was a cause of silence. It also plays a 1-sample silent sound, which fully unlocks audio on iOS, and logs the state as `[audio] …`.
+- `whenRunning()` makes the tone and chime wait until the context is really `running`, because `resume()` finishes asynchronously.
 - `startTone()`: two sine oscillators at 196 Hz and 293.66 Hz (G3 and D4, a calm fifth), faded in to a gain of 0.04.
 - `chime()`: E5 (659.25 Hz) plus a quieter octave, with an envelope that rises in 20 ms and fades over 1.5 s. Smooth edges mean no click.
 - `setVolume()` glides the master gain with `setTargetAtTime`. The same slider also sets the speech utterance volume.
@@ -94,11 +99,11 @@ Builds the shader program once, then redraws every frame with `requestAnimationF
 
 ### sw.js – offline
 
-- `install`: cache the 12 app-shell files under a versioned name (`gentle-companion-v2`).
+- `install`: cache the 12 app-shell files under a versioned name (currently `gentle-companion-v3`).
 - `activate`: delete older caches.
 - `fetch`: `caches.match(request) || fetch(request)` – cache first, network as fallback. `ignoreSearch` means `?static` still works offline.
 
-## Lecturer Q&A: ten likely questions
+## Lecturer Q&A: eleven likely questions
 
 Each answer is short enough to say out loud in about 20 seconds.
 
@@ -112,12 +117,13 @@ Each answer is short enough to say out loud in about 20 seconds.
 8. **Why is it accessible?** All text pairs pass WCAG AA contrast (lowest 4.76:1); body text is 16px and step text 20px; buttons are at least 48px; keyboard focus is always visible; the status line is `aria-live` so screen readers announce changes; the `lang` attribute changes with the language; reduced-motion users get a still orb; and every question can be tapped instead of spoken.
 9. **Is this AI? How does it answer questions?** No AI and no network calls. qa.js normalises the text and counts matching keywords from our own reviewed glossary, then picks the best entry. That makes every answer predictable and safe for a sensitive legal topic, and unknown questions get a polite redirect to Amanah Raya.
 10. **Why Amanah Raya, and why the disclaimer?** ARB is the government-owned trustee company that handles summary administration for estates of RM600,000 or less with only movable property, so it is the real local organisation families deal with at this step. We show "not affiliated" because this is a student concept and must not look like an official ARB service.
+11. **It had no sound on Android at first. What was wrong, and how did you fix it?** Three Chrome Android quirks. A `speak()` straight after `cancel()` is silently dropped, so we wait 150 ms after a cancel (but speak immediately otherwise, which iOS needs). The speech engine can get stuck "paused", so we call `resume()` first. And a finger's `pointerdown` is not a user gesture on Android, so the AudioContext is now unlocked on `click`. A `?debug=1` panel with a Sound test let us check each part on a real phone.
 
 ## Report section 9.5: three code excerpts
 
 One excerpt per standard API family: visual (WebGL), audio (Web Audio) and speech (Web Speech). Line numbers match the committed code.
 
-### Excerpt 1 – the orb's states (js/orb.js, lines 146–156)
+### Excerpt 1 – the orb's states (js/orb.js, lines 147–156)
 
 ```javascript
 let scale;
@@ -134,7 +140,7 @@ kick *= Math.exp(-dt * 6);                                 // kick fades in ~0.3
 
 Each frame, the orb's size is computed from its state: a slow 5-second breath when idle, and when speaking a gentle sine plus a decaying "kick" triggered by each spoken word, which is then sent to the WebGL fragment shader as a uniform.
 
-### Excerpt 2 – the end-of-step chime (js/sound.js, lines 67–81)
+### Excerpt 2 – the end-of-step chime (js/sound.js, lines 95–109)
 
 ```javascript
 const envelope = ctx.createGain();
@@ -155,12 +161,12 @@ for (const [freq, level] of [[659.25, 1], [1318.5, 0.2]]) {
 
 The Web Audio API builds a soft bell from two sine oscillators shaped by a gain envelope that rises in 20 ms and fades over 1.5 s, so the chime is gentle rather than alarm-like and routes through the master volume.
 
-### Excerpt 3 – speaking with word events (js/speech.js, lines 90–98)
+### Excerpt 3 – speaking with word events (js/speech.js, lines 143–151)
 
 ```javascript
 const u = new SpeechSynthesisUtterance(s.text);
 u.voice = voice;
-u.lang = voice.lang;
+u.lang = voice.lang;                       // always the voice's own lang (Android goes silent otherwise)
 u.rate = 0.9;                              // a little slower than normal: calmer
 u.volume = volume;
 u.onstart = () => { if (myRun === run) handlers.onSentence?.(s.start, s.start + s.text.length); };
@@ -209,6 +215,7 @@ The biggest limitations come from devices, not code: missing voices, recognition
 - Malay and Tamil voices are missing on many devices; on this Windows PC Chrome has English (Microsoft David, on-device) and Chinese (Google, network only).
 - Recognition needs internet; Firefox has none, so the mic is hidden there.
 - Resume restarts the current sentence rather than the exact word.
+- Chrome Android needs workarounds for speech (150 ms wait after `cancel()`, resume if stuck paused) and for audio (unlock on `click`, not `pointerdown`). Open the app with `?debug=1` on any phone that stays silent.
 - Answers come from 6 fixed Q&A pairs; Chinese and Tamil text still needs a native-speaker check.
 
 ### What was verified during the build
@@ -216,7 +223,8 @@ The biggest limitations come from devices, not code: missing voices, recognition
 - Headless Chrome at 390px: layout, orb, Read, Pause/Resume, sentence and word highlighting, no-voice note in Tamil and BM, listening state, tapped questions, answer re-translation.
 - 26 keyword tests in 4 languages, all correct.
 - Chrome reported zero installability errors and a valid manifest; 12 files cached; an offline reload opened the app with the offline note and mic disabled.
-- Not verified by machine: what the tone, chime and voices actually sound like, and real microphone recognition. Test these by ear.
+- After the Android fix: the first tap on Read still speaks immediately (the iOS path), Replay while speaking waits 150 ms after the cancel and then speaks, the AudioContext reports `running` after a tap, and Tamil still shows "Voice not available" rather than an English voice.
+- Not verified by machine: what the tone, chime and voices actually sound like, real microphone recognition, and the fix on a real Android phone. Test these by ear.
 
 ### Phone testing
 
@@ -228,7 +236,7 @@ Use the deployed HTTPS link, fill the table in TESTING.md for each phone, and ex
 2. `git remote add origin https://github.com/<username>/solace-gentle-companion.git` then `git push -u origin main`.
 3. Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
 4. After about a minute: `https://<username>.github.io/solace-gentle-companion/`. Relative paths everywhere mean it works under this sub-folder.
-5. After any change, bump `CACHE` in sw.js (v2 → v3) so phones fetch the new files.
+5. After any change, bump `CACHE` in sw.js (now v3, so next v4) so phones fetch the new files.
 
 ## Glossary and self-quiz
 
@@ -277,3 +285,12 @@ Try to answer aloud before opening each answer.
 - Why doesn't Pause use speechSynthesis.pause()?
 
   It is unreliable on Android, so Pause cancels and remembers the sentence, and Resume restarts it.
+- Why does the app wait 150 ms before speaking, but only sometimes?
+
+  Chrome Android drops a `speak()` that comes straight after `cancel()`. We only wait after a cancel, so the first `speak()` of a tap stays synchronous, which iOS requires.
+- Why is audio unlocked on `click` and not `pointerdown`?
+
+  On Android a finger's `pointerdown` does not count as a user gesture, so an AudioContext made then stays `suspended`. `click` does count.
+- What does `?debug=1` show?
+
+  Voice count, the chosen voice and its lang, the AudioContext state, speechSynthesis `speaking`/`paused`/`pending`, the last speech error, and a Sound test button.
