@@ -60,14 +60,17 @@
 
     <!-- 6. Voice question (wired up in Step 5) -->
     <section class="card ask-card" aria-label="Ask a question">
-      <button id="btn-mic" class="btn btn-ai" type="button">
+      <button id="btn-mic" class="btn btn-ai" type="button" aria-pressed="false">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
         </svg>
-        <span data-i18n="ask">Ask a question</span>
+        <span id="mic-label" data-i18n="ask">Ask a question</span>
       </button>
-      <p id="transcript" class="transcript" aria-live="polite" data-i18n="transcriptHint">Tap “Ask a question”, then speak.</p>
-      <p id="mic-note" class="note" hidden></p>
+      <p id="transcript" class="transcript" aria-live="polite">Tap “Ask a question”, then speak.</p>
+      <p id="mic-note" class="note" role="status" hidden></p>
+      <!-- Not everyone can or wants to speak: every question can also be tapped -->
+      <p class="tap-hint" data-i18n="tapQuestion">Or tap a question:</p>
+      <div id="questions" class="question-list"></div>
     </section>
 
     <!-- 7. Answer card -->

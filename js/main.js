@@ -2,8 +2,12 @@
 // Modules never talk to each other directly: only this file knows about all of them.
 
 import { createOrb } from './orb.js';   // like: from orb import create_orb
-import { speechSupported, loadVoices, onVoicesChanged, findVoice, createSpeaker } from './speech.js';
+import {
+  speechSupported, loadVoices, onVoicesChanged, findVoice, createSpeaker,
+  recognitionSupported, createListener,
+} from './speech.js';
 import * as sound from './sound.js';   // like: import sound
+import { findAnswer } from './qa.js';
 
 // ---- App state (like a small Python dict holding "global" values) ----
 const state = {
@@ -14,6 +18,7 @@ const state = {
   voices: [],                 // speech voices installed on this device
   lastSpoken: null,           // { text, isStep } – what Replay repeats
   speakingStep: false,        // true while the step (not an answer) is being read
+  answer: null,               // null | a Q&A entry | 'none' (no match)
 };
 
 // ---- Shortcuts to page elements ----
@@ -27,6 +32,12 @@ const els = {
   pause: $('btn-pause'),
   replay: $('btn-replay'),
   volume: $('volume'),
+  mic: $('btn-mic'),
+  micLabel: $('mic-label'),
+  micNote: $('mic-note'),
+  transcript: $('transcript'),
+  questions: $('questions'),
+  listen: $('btn-listen'),
   langButtons: document.querySelectorAll('.lang-switch button'),
 };
 
@@ -149,6 +160,87 @@ function updateButtons() {
   els.replay.disabled = !state.lastSpoken;
 }
 
+// ================= Answers (qa.js) =================
+function answerText() {
+  if (!state.answer) return t('answerPlaceholder');
+  if (state.answer === 'none') return t('noMatch');
+  return (state.answer[state.lang] || state.answer.en).a;   // fall back to English
+}
+
+function showAnswer(entry) {
+  state.answer = entry || 'none';
+  els.answerText.textContent = answerText();
+  els.listen.disabled = false;
+  speak(answerText(), false);          // read the answer aloud straight away
+}
+
+// One button per question, for people who can't or don't want to speak
+function renderQuestions() {
+  els.questions.textContent = '';
+  for (const entry of state.content.qa) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = (entry[state.lang] || entry.en).q;
+    btn.addEventListener('click', () => {
+      els.transcript.textContent = btn.textContent;
+      showAnswer(entry);
+    });
+    els.questions.append(btn);
+  }
+}
+
+// ================= Voice questions (SpeechRecognition) =================
+const listener = createListener({
+  onInterim(text) { els.transcript.textContent = `“${text}”`; },      // grey, still changing
+  onFinal(text) {
+    els.transcript.textContent = `“${text}”`;
+    setMicUI(false);
+    showAnswer(findAnswer(text, state.content.qa, state.lang));
+  },
+  onError(code) {
+    console.warn('Recognition error:', code);
+    const key = code === 'not-allowed' || code === 'service-not-allowed' ? 'micDenied'
+      : code === 'network' ? 'offline' : 'micError';
+    els.transcript.textContent = t(key);
+  },
+  onEnd() { setMicUI(false); },
+});
+
+function startListening() {
+  speaker.stop();                      // stop talking so the app doesn't hear itself
+  finishSpeaking();
+  sound.unlockAudio();
+  els.transcript.textContent = '…';
+  listener.start(lang().recognitionLang);
+  setMicUI(true);
+}
+
+// Mic button + orb + status while listening (on = true) or not
+function setMicUI(on) {
+  els.mic.setAttribute('aria-pressed', String(on));
+  els.micLabel.dataset.i18n = on ? 'stopListening' : 'ask';
+  els.micLabel.textContent = t(els.micLabel.dataset.i18n);
+  if (on) {
+    state.orb.setState('listening');
+    setStatus('statusListening');
+  } else if (state.statusKey === 'statusListening') {
+    state.orb.setState('idle');
+    setStatus('statusReady');
+  }
+}
+
+// Hide the mic where recognition isn't supported; disable it while offline
+function updateMic() {
+  const offline = !navigator.onLine;
+  els.mic.hidden = !recognitionSupported;
+  els.transcript.hidden = !recognitionSupported;
+  els.mic.disabled = offline;
+  const note = !recognitionSupported ? 'micUnsupported' : offline ? 'offline' : null;
+  els.micNote.hidden = !note;
+  if (note) els.micNote.textContent = t(note);
+}
+
 // ================= Language switch =================
 function applyLanguage(code) {
   speaker.stop();                       // don't keep talking in the old language
@@ -161,7 +253,10 @@ function applyLanguage(code) {
   });
   els.stepText.lang = lang().htmlLang;
   renderStepText();
-  els.answerText.textContent = t('answerPlaceholder');
+  els.answerText.textContent = answerText();      // same answer, new language
+  els.transcript.textContent = t('transcriptHint');
+  renderQuestions();
+  updateMic();
 
   els.langButtons.forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.lang === code));
@@ -197,6 +292,8 @@ async function init() {
   els.langButtons.forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
   els.read.addEventListener('click', () => speak(lang().stepText, true));
   els.replay.addEventListener('click', () => state.lastSpoken && speak(state.lastSpoken.text, state.lastSpoken.isStep));
+  els.listen.addEventListener('click', () => speak(answerText(), false));
+  els.mic.addEventListener('click', () => (listener.active ? listener.stop() : startListening()));
   els.pause.addEventListener('click', () => {
     if (speaker.status === 'speaking') {
       speaker.pause();

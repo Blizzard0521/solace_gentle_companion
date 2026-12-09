@@ -1,7 +1,10 @@
-// speech.js – reading aloud (and, from Step 5, listening).
+// speech.js – reading aloud and listening.
 // STANDARD API: Web Speech API
 //   - speechSynthesis + SpeechSynthesisUtterance: text-to-speech using the
 //     voices installed on the device.
+//   - SpeechRecognition (webkitSpeechRecognition in Chrome/Safari): speech-to-text.
+//     In Chrome the microphone audio is sent to Google's servers to be recognised,
+//     so it needs an internet connection. Firefox does not support it at all.
 
 const synth = window.speechSynthesis || null;
 export const speechSupported = Boolean(synth);
@@ -124,5 +127,39 @@ export function createSpeaker(handlers) {
       status = 'idle';
     },
     setVolume(v) { volume = v; },              // applies from the next sentence
+  };
+}
+
+// ---------- Listening (speech recognition) ----------
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+export const recognitionSupported = Boolean(Recognition);
+
+// handlers = { onInterim(text), onFinal(text), onError(code), onEnd }
+export function createListener(handlers) {
+  let rec = null;   // the active recognition session, or null
+  return {
+    get active() { return rec !== null; },
+    start(lang) {
+      rec = new Recognition();
+      rec.lang = lang;              // e.g. 'ms-MY' – must match the chosen language
+      rec.interimResults = true;    // give us partial text while the user is still talking
+      rec.continuous = false;       // stop after one question
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => {
+        // e.results is a list of phrases; each has a best guess [0] and an isFinal flag
+        let text = '';
+        let isFinal = false;
+        for (const result of e.results) {
+          text += result[0].transcript;
+          isFinal = isFinal || result.isFinal;
+        }
+        (isFinal ? handlers.onFinal : handlers.onInterim)?.(text);
+      };
+      // Error codes: 'not-allowed' (mic blocked), 'no-speech', 'network' (offline), 'audio-capture'
+      rec.onerror = (e) => handlers.onError?.(e.error);
+      rec.onend = () => { rec = null; handlers.onEnd?.(); };
+      rec.start();
+    },
+    stop() { rec?.stop(); },
   };
 }

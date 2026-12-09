@@ -155,6 +155,10 @@ h2 { font-size: 1.05rem; margin: 0 0 8px; }
 /* 6. Ask card */
 .ask-card { background: var(--soft); }
 .transcript { margin: 12px 0 0; color: var(--muted); min-height: 1.5em; }
+.btn-ai[aria-pressed="true"] { background: var(--ai); border-color: var(--ai); color: #FFFFFF; }
+.tap-hint { margin: 16px 0 8px; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.question-list { display: flex; flex-direction: column; gap: 8px; }
+.question-list .btn { justify-content: flex-start; text-align: left; padding: 10px 14px; font-weight: 500; }
 .note {
   margin: 12px 0 0;
   padding: 10px 12px;
