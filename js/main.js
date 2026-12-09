@@ -325,6 +325,18 @@ async function init() {
   console.log('Voices:', state.voices.map((v) => `${v.name} (${v.lang})`));
   checkVoice();
   onVoicesChanged(() => { state.voices = speechSynthesis.getVoices(); checkVoice(); });
+
+  // Online/offline: recognition and cloud voices need internet, so re-check both
+  const onNetworkChange = () => { updateMic(); checkVoice(); };
+  window.addEventListener('online', onNetworkChange);
+  window.addEventListener('offline', onNetworkChange);
+}
+
+// PWA: register the service worker so the app can open offline.
+// './sw.js' is relative, so its scope is this folder (works on GitHub Pages too).
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .catch((err) => console.warn('Service worker registration failed:', err));
 }
 
 init();
